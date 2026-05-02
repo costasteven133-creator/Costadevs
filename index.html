@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Costa'z Cutz</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --black: #0a0a0a;
+      --cream: #f5f0e8;
+      --gold: #c9a84c;
+      --gold-light: #e8c97a;
+      --dark: #141414;
+      --mid: #1e1e1e;
+      --text-muted: #888;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--cream);
+      font-family: 'DM Sans', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* NOISE OVERLAY */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 999;
+      opacity: 0.4;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      padding: 20px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 100;
+      background: linear-gradient(to bottom, rgba(10,10,10,0.95), transparent);
+    }
+
+    .nav-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.8rem;
+      letter-spacing: 3px;
+      color: var(--gold);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--cream);
+      text-decoration: none;
+      font-size: 0.8rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      opacity: 0.7;
+      transition: opacity 0.2s;
+    }
+
+    .nav-links a:hover { opacity: 1; color: var(--gold); }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      padding: 120px 40px 80px;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 20% 50%, rgba(201,168,76,0.08) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 20%, rgba(201,168,76,0.05) 0%, transparent 50%),
+        linear-gradient(180deg, #0a0a0a 0%, #111 100%);
+    }
+
+    .hero-line {
+      position: absolute;
+      top: 0; bottom: 0;
+      width: 1px;
+      background: linear-gradient(to bottom, transparent, var(--gold), transparent);
+      opacity: 0.15;
+    }
+    .hero-line:nth-child(1) { left: 25%; }
+    .hero-line:nth-child(2) { left: 50%; }
+    .hero-line:nth-child(3) { left: 75%; }
+
+    .hero-content {
+      position: relative;
+      text-align: center;
+      max-width: 800px;
+      animation: fadeUp 1s ease forwards;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-size: 0.7rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      padding: 6px 18px;
+      margin-bottom: 32px;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.2s ease forwards;
+    }
+
+    .hero-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(5rem, 15vw, 11rem);
+      line-height: 0.9;
+      letter-spacing: 4px;
+      color: var(--cream);
+      opacity: 0;
+      animation: fadeUp 0.8s 0.4s ease forwards;
+    }
+
+    .hero-title span { color: var(--gold); }
+
+    .hero-sub {
+      margin-top: 24px;
+      font-size: 0.9rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      opacity: 0;
+      animation: fadeUp 0.8s 0.6s ease forwards;
+    }
+
+    .hero-cta {
+      margin-top: 48px;
+      display: inline-block;
+      background: var(--gold);
+      color: var(--black);
+      padding: 16px 48px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      font-size: 0.85rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.2s;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.8s ease forwards;
+    }
+
+    .hero-cta:hover {
+      background: var(--gold-light);
+      transform: translateY(-2px);
+    }
+
+    /* SERVICES */
+    .section { padding: 100px 40px; max-width: 1100px; margin: 0 auto; }
+
+    .section-label {
+      font-size: 0.7rem;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.5rem, 6vw, 5rem);
+      letter-spacing: 2px;
+      line-height: 1;
+      margin-bottom: 60px;
+    }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 2px;
+    }
+
+    .service-card {
+      background: var(--dark);
+      padding: 40px 32px;
+      border: 1px solid #1a1a1a;
+      transition: border-color 0.3s, background 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .service-card::before {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 100%; height: 2px;
+      background: var(--gold);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.3s ease;
+    }
+
+    .service-card:hover { border-color: #2a2a2a; background: #161616; }
+    .service-card:hover::before { transform: scaleX(1); }
+
+    .service-icon {
+      font-size: 1.8rem;
+      margin-bottom: 16px;
+    }
+
+    .service-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.5rem;
+      letter-spacing: 2px;
+      color: var(--cream);
+      margin-bottom: 8px;
+    }
+
+    .service-price {
+      font-size: 1.8rem;
+      font-weight: 300;
+      color: var(--gold);
+    }
+
+    .service-price span {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    /* COMBO CARD */
+    .combo-section {
+      background: var(--dark);
+      border: 1px solid #222;
+      padding: 60px 40px;
+      margin-top: 2px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .combo-section::after {
+      content: 'BEST VALUE';
+      position: absolute;
+      top: 20px; right: -30px;
+      background: var(--gold);
+      color: var(--black);
+      font-size: 0.6rem;
+      letter-spacing: 3px;
+      padding: 6px 50px;
+      transform: rotate(45deg);
+      font-weight: 700;
+    }
+
+    .combo-left .combo-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2rem;
+      letter-spacing: 2px;
+    }
+
+    .combo-left .combo-includes {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      letter-spacing: 1px;
+      margin-top: 8px;
+    }
+
+    .combo-price {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 4rem;
+      color: var(--gold);
+      line-height: 1;
+    }
+
+    .combo-price small {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      display: block;
+      font-weight: 300;
+      letter-spacing: 1px;
+    }
+
+    /* BOOKING */
+    #booking {
+      background: var(--dark);
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+
+    .booking-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 100px 40px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: start;
+    }
+
+    .booking-info p {
+      color: var(--text-muted);
+      line-height: 1.7;
+      font-size: 0.95rem;
+      margin-bottom: 32px;
+    }
+
+    .contact-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .contact-icon {
+      width: 40px; height: 40px;
+      border: 1px solid #2a2a2a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .contact-label { font-size: 0.7rem; letter-spacing: 2px; color: var(--text-muted); text-transform: uppercase; }
+    .contact-value { font-size: 0.9rem; color: var(--cream); }
+
+    /* FORM */
+    .booking-form { display: flex; flex-direction: column; gap: 16px; }
+
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+
+    .form-group label {
+      font-size: 0.7rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      background: #111;
+      border: 1px solid #2a2a2a;
+      color: var(--cream);
+      padding: 14px 16px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+      appearance: none;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--gold);
+    }
+
+    .form-group select option { background: #111; }
+
+    .form-group textarea { resize: vertical; min-height: 100px; }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    .btn-submit {
+      background: var(--gold);
+      color: var(--black);
+      border: none;
+      padding: 18px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      font-size: 0.85rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.2s;
+      margin-top: 8px;
+    }
+
+    .btn-submit:hover { background: var(--gold-light); transform: translateY(-1px); }
+    .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    /* SUCCESS */
+    .success-msg {
+      display: none;
+      background: #0d1f0d;
+      border: 1px solid #2a5c2a;
+      color: #6fcf6f;
+      padding: 20px;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      margin-top: 16px;
+    }
+
+    /* FOOTER */
+    footer {
+      padding: 40px;
+      text-align: center;
+      border-top: 1px solid #1a1a1a;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      letter-spacing: 1px;
+    }
+
+    footer span { color: var(--gold); }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 768px) {
+      nav { padding: 20px 24px; }
+      .nav-links { display: none; }
+      .section { padding: 70px 24px; }
+      .booking-inner { grid-template-columns: 1fr; gap: 48px; padding: 70px 24px; }
+      .form-row { grid-template-columns: 1fr; }
+      .combo-section { padding: 40px 24px; }
+      .combo-price { font-size: 3rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">Costa'z Cutz</div>
+    <ul class="nav-links">
+      <li><a href="#services">Services</a></li>
+      <li><a href="#booking">Book</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-line"></div>
+    <div class="hero-line"></div>
+    <div class="hero-line"></div>
+    <div class="hero-content">
+      <div class="hero-tag">Premium Barbershop</div>
+      <h1 class="hero-title">Costa'z<br/><span>Cutz</span></h1>
+      <p class="hero-sub">Sharp cuts. Clean fades. Every time.</p>
+      <a href="#booking" class="hero-cta">Book Your Cut</a>
+    </div>
+  </section>
+
+  <!-- SERVICES -->
+  <section id="services">
+    <div class="section">
+      <p class="section-label">What we offer</p>
+      <h2 class="section-title">Services &<br/>Pricing</h2>
+      <div class="services-grid">
+        <div class="service-card">
+          <div class="service-icon">✂️</div>
+          <div class="service-name">Taper Fade</div>
+          <div class="service-price">R70 <span>/ session</span></div>
+        </div>
+        <div class="service-card">
+          <div class="service-icon">🪒</div>
+          <div class="service-name">Skin Fade</div>
+          <div class="service-price">R80 <span>/ session</span></div>
+        </div>
+        <div class="service-card">
+          <div class="service-icon">💈</div>
+          <div class="service-name">Shave</div>
+          <div class="service-price">R50 <span>/ session</span></div>
+        </div>
+        <div class="service-card">
+          <div class="service-icon">🧴</div>
+          <div class="service-name">Scrub</div>
+          <div class="service-price">R20 <span>/ session</span></div>
+        </div>
+        <div class="service-card">
+          <div class="service-icon">👁️</div>
+          <div class="service-name">Eyebrows</div>
+          <div class="service-price">R10 <span>/ session</span></div>
+        </div>
+      </div>
+
+      <!-- COMBO -->
+      <div class="combo-section">
+        <div class="combo-left">
+          <div class="combo-title">Full Combo Deal</div>
+          <div class="combo-includes">Shave + Fade + Scrub + Eyebrows</div>
+        </div>
+        <div class="combo-price">
+          R150
+          <small>Save R10 vs individual</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOOKING -->
+  <section id="booking">
+    <div class="booking-inner">
+      <div class="booking-info">
+        <p class="section-label">Ready for a fresh cut?</p>
+        <h2 class="section-title" style="font-family:'Bebas Neue',sans-serif;font-size:clamp(2rem,5vw,4rem);letter-spacing:2px;margin-bottom:24px;">Book<br/>Your Slot</h2>
+        <p>Fill in the form and Costa will confirm your booking via WhatsApp. Simple as that.</p>
+        <div class="contact-row">
+          <div class="contact-icon">📱</div>
+          <div>
+            <div class="contact-label">WhatsApp</div>
+            <div class="contact-value">+27 68 412 8123</div>
+          </div>
+        </div>
+        <div class="contact-row">
+          <div class="contact-icon">✉️</div>
+          <div>
+            <div class="contact-label">Email</div>
+            <div class="contact-value">costasteven133@gmail.com</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="booking-form" id="bookingForm">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Your Name</label>
+              <input type="text" id="clientName" placeholder="John Doe" required/>
+            </div>
+            <div class="form-group">
+              <label>WhatsApp Number</label>
+              <input type="tel" id="clientPhone" placeholder="+27 ..." required/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Service</label>
+            <select id="service" required>
+              <option value="" disabled selected>Select a service</option>
+              <option value="Taper Fade - R70">Taper Fade — R70</option>
+              <option value="Skin Fade - R80">Skin Fade — R80</option>
+              <option value="Shave - R50">Shave — R50</option>
+              <option value="Scrub - R20">Scrub — R20</option>
+              <option value="Eyebrows - R10">Eyebrows — R10</option>
+              <option value="Full Combo (Shave + Fade + Scrub + Eyebrows) - R150">Full Combo — R150</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Preferred Date</label>
+              <input type="date" id="bookDate" required/>
+            </div>
+            <div class="form-group">
+              <label>Preferred Time</label>
+              <input type="time" id="bookTime" required/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Any notes? (optional)</label>
+            <textarea id="notes" placeholder="e.g. low taper, keep length on top..."></textarea>
+          </div>
+          <button class="btn-submit" onclick="submitBooking()">Confirm Booking</button>
+          <div class="success-msg" id="successMsg"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>© 2026 <span>Costa'z Cutz</span> — All rights reserved</p>
+  </footer>
+
+  <script>
+    // Set min date to today
+    const dateInput = document.getElementById('bookDate');
+    const today = new Date().toISOString().split('T')[0];
+    dateInput.setAttribute('min', today);
+
+    async function submitBooking() {
+      const name = document.getElementById('clientName').value.trim();
+      const phone = document.getElementById('clientPhone').value.trim();
+      const service = document.getElementById('service').value;
+      const date = document.getElementById('bookDate').value;
+      const time = document.getElementById('bookTime').value;
+      const notes = document.getElementById('notes').value.trim();
+
+      if (!name || !phone || !service || !date || !time) {
+        alert('Please fill in all required fields.');
+        return;
+      }
+
+      const btn = document.querySelector('.btn-submit');
+      btn.disabled = true;
+      btn.textContent = 'Sending...';
+
+      // Format date nicely
+      const dateObj = new Date(date + 'T' + time);
+      const formatted = dateObj.toLocaleString('en-ZA', {
+        weekday: 'long', year: 'numeric', month: 'long',
+        day: 'numeric', hour: '2-digit', minute: '2-digit'
+      });
+
+      // Build WhatsApp message
+      const waMsg = encodeURIComponent(
+        `*New Booking — Costa'z Cutz*\n\n` +
+        `👤 Name: ${name}\n` +
+        `📱 Phone: ${phone}\n` +
+        `✂️ Service: ${service}\n` +
+        `📅 Date & Time: ${formatted}\n` +
+        (notes ? `📝 Notes: ${notes}` : '')
+      );
+
+      // Build mailto
+      const emailSubject = encodeURIComponent(`New Booking: ${name} — ${service}`);
+      const emailBody = encodeURIComponent(
+        `New booking request from Costa'z Cutz website:\n\n` +
+        `Name: ${name}\n` +
+        `Phone: ${phone}\n` +
+        `Service: ${service}\n` +
+        `Date & Time: ${formatted}\n` +
+        (notes ? `Notes: ${notes}` : '')
+      );
+
+      const waLink = `https://wa.me/27684128123?text=${waMsg}`;
+      const emailLink = `mailto:costasteven133@gmail.com?subject=${emailSubject}&body=${emailBody}`;
+
+      // Show success + open both
+      const successEl = document.getElementById('successMsg');
+      successEl.style.display = 'block';
+      successEl.innerHTML = `
+        ✅ Booking sent!<br/><br/>
+        Your booking for <strong>${service}</strong> on <strong>${formatted}</strong> has been submitted.<br/><br/>
+        <strong>We'll confirm via WhatsApp shortly.</strong><br/><br/>
+        Links not opened automatically? 
+        <a href="${waLink}" target="_blank" style="color:var(--gold)">Send WhatsApp</a> &nbsp;|&nbsp; 
+        <a href="${emailLink}" style="color:var(--gold)">Send Email</a>
+      `;
+
+      // Open WhatsApp first, email after short delay
+      window.open(waLink, '_blank');
+      setTimeout(() => { window.open(emailLink, '_blank'); }, 1200);
+
+      btn.textContent = 'Booking Sent!';
+    }
+  </script>
+</body>
+</html>
